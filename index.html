@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>GTA Patna</title>
+<meta name="description" content="A 3D open-world crime action game set in Patna, Bihar: drive cars, bikes, autos, buses and boats through real streets, JP Setu, Ganga Path and Gandhi Maidan, rob a bank, escape a five-star police chase and break out of Beur jail. Ten long missions, three playable leads, Hindi voices, weather, day and night, a race track and a fighter jet. Player ID login saves progress. Runs in landscape on phones. Works with keyboard, mouse and touch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Khand:wght@500;600;700&family=Rozha+One&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Game"></canvas>
+
+<div id="loading"><h1>GTA Patna</h1><p id="load-t">Patna is waking up</p><div class="track"><i id="load-v"></i></div></div>
+
+<main id="start" hidden>
+  <div class="title"><h1>GTA Patna</h1><p>Rocky's speed, Shankar's river, Ananya's code. Three friends, one city, and Munna Seth.</p>
+  <form id="login" autocomplete="off"><div class="lg"><label for="lgI">Player ID</label><input id="lgI" maxlength="16" autocapitalize="none" spellcheck="false" autocomplete="off"><label for="lgP">4 digit PIN</label><input id="lgP" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+  <div class="btns"><button type="submit" id="lgB">Log in</button><button type="button" id="lgG" class="alt">Play as guest</button><button type="button" id="lgC" class="alt">I have a game code</button></div><div id="lgCb" class="lg" hidden><label for="lgT">Game code</label><input id="lgT" autocapitalize="none" spellcheck="false" autocomplete="off"><button type="button" id="lgL">Load game</button></div><p class="nt">New here? Choose any ID and PIN. Use the same ID next time to continue your missions.</p><p id="lgM" role="status"></p></form>
+  <div id="lgW" hidden><b id="lgN"></b><span id="lgS"></span><button type="button" id="lgO">Change player</button></div>
+  <div class="btns" id="btns" hidden><button id="cont" hidden>Continue</button><button id="go">Start game</button></div>
+  <dl class="keys"><div><dt>W A S D</dt><dd>walk, drive</dd></div><div><dt>Mouse</dt><dd>look, shoot</dd></div><div><dt>F</dt><dd>get in a vehicle</dd></div><div><dt>E</dt><dd>talk</dd></div><div><dt>X</dt><dd>switch player</dd></div><div><dt>T</dt><dd>special power</dd></div><div><dt>M</dt><dd>map</dd></div></dl>
+  <dl class="keys tk"><div><dt>Left thumb</dt><dd>walk, steer</dd></div><div><dt>Right buttons</dt><dd>gas, hit, talk</dd></div><div><dt>Empty screen</dt><dd>swipe to turn the camera</dd></div></dl></div>
+  <p class="dev"><b>Developed by Richard Nitesh</b><span>For any queries, contact us on WhatsApp at <a href="https://wa.me/918207339904" target="_blank" rel="noopener">8207339904</a> or email <a href="mailto:bytes.x.rights@gmail.com">bytes.x.rights@gmail.com</a></span></p>
+</main>
+
+<div id="hud" hidden>
+  <div id="tr"><div id="stars" aria-label="Wanted level"></div><div id="money"></div><div id="cash"></div><div class="row"><span id="weap"></span><span id="clock"></span></div></div>
+  <div id="bl"><div class="mapbox"><div id="nav" hidden><p id="navT"></p><div><svg id="navI" viewBox="0 0 24 24" aria-hidden="true"><path id="navP" d=""/></svg><b id="navA"></b><span id="navB"></span></div></div><canvas id="mini" width="300" height="225"></canvas></div><div class="life"><img id="me" alt=""><div class="bars"><div class="track"><i id="hp"></i></div><div class="track thin"><i id="sp"></i></div></div></div><div id="where"></div><div id="near"></div></div>
+  <div id="speed" hidden><b id="kmh">0</b><span>km/h</span></div>
+  <div id="area"></div>
+  <div id="toast"><b id="toastA"></b><span id="toastB"></span></div>
+  <div id="radio"><img id="rdF" alt=""><p><b id="rdN"></b><span id="rdT"></span></p></div>
+  <div id="hint"></div><div id="count"></div><div id="cross" hidden></div>
+  <div id="timer" hidden></div>
+  <div id="low"><div id="prompt" hidden></div><div id="bar" hidden><span id="barT"></span><div class="track"><i id="barV"></i></div></div><div id="say2"><b id="s2N"></b> <span id="s2T"></span></div><div id="hack" hidden><span id="hkT"></span><div class="hk"><i id="hkZ"></i><i id="hkN"></i></div></div><div id="obj" hidden><span id="objT"></span> <em id="dist"></em></div><div id="sub" hidden><img id="subF" alt=""><p><b id="subN"></b><span id="subT"></span></p></div></div>
+  <div id="big"><b id="bigA"></b><span id="bigB"></span></div>
+  <button id="pauseB" aria-label="Menu and map">Menu</button><button data-k="KeyC" id="tC">Camera</button>
+  <div id="touch"><div id="pad"><i id="nub"></i></div>
+    <div id="tb"><button data-k="KeyF" id="tF">Enter</button><button data-k="KeyE" id="tE">Action</button><button data-k="KeyX" id="tX">Switch</button><button data-k="KeyR" id="tR">Weapon</button><button data-k="KeyT" id="tT">Power</button><button data-k="Space" id="tS"><span class="oc">Jump</span><span class="ic">Drift</span></button><button data-k="fire" id="tA">Hit</button><button data-k="KeyW" id="tG">Gas</button><button data-k="KeyS" id="tB">Brake</button><button data-k="KeyH" id="tH">Horn</button><button data-k="KeyQ" id="tQ">Radio</button></div></div>
+</div>
+<div id="fade"></div>
+<div id="choose" hidden role="dialog" aria-labelledby="chT"><h2 id="chT"></h2><p id="chS"></p><div id="chL"></div></div>
+
+<section id="pause" hidden>
+  <header><h2>GTA Patna</h2><nav role="tablist"><button data-tab="map" role="tab">Map</button><button data-tab="mis" role="tab">Missions</button><button data-tab="cast" role="tab">Characters</button><button data-tab="ctl" role="tab">Controls</button><button data-tab="set" role="tab">Settings</button></nav><button id="resume">Play</button></header>
+  <div data-pane="map" class="pane map"><div class="todo"><b>What to do now</b><span id="bmT"></span><em id="bmD"></em></div><div class="mw"><canvas id="big-map"></canvas><div class="mzb"><button id="mzi" aria-label="Zoom in">+</button><button id="mzo" aria-label="Zoom out">−</button><button id="mzp">Me</button></div></div><p>Tap anywhere on the map to set a GPS route. Zoom in to see every street, bank, hotel and police station.</p></div>
+  <div data-pane="mis" class="pane" hidden><h3>Missions <span id="mcount"></span></h3><ol id="mlist"></ol><h3>Side jobs</h3><ol id="jlist"></ol></div>
+  <div data-pane="cast" class="pane" hidden><ul id="cast"></ul></div>
+  <div data-pane="ctl" class="pane" hidden><dl class="ctl tc">
+    <div><dt>Joystick</dt><dd>Walk and steer. Push all the way to run</dd></div><div><dt>Empty screen</dt><dd>Swipe to turn the camera</dd></div><div><dt>Gas, Brake</dt><dd>Drive or sail forward and back</dd></div><div><dt>Drift</dt><dd>Slide with the handbrake</dd></div><div><dt>Enter</dt><dd>Get in or out, open the car door</dd></div><div><dt>Action</dt><dd>Talk, shops, metro, boat ghat</dd></div><div><dt>Hit</dt><dd>Punch or shoot</dd></div><div><dt>Weapon</dt><dd>Fists, pistol, shotgun, carbine</dd></div><div><dt>Power</dt><dd>Special power</dd></div><div><dt>Switch</dt><dd>Change between Rocky, Shankar and Ananya</dd></div><div><dt>Jump</dt><dd>Jump</dd></div><div><dt>Radio, Horn</dt><dd>Change the station, sound the horn</dd></div><div><dt>Camera</dt><dd>Near, far or inside view</dd></div><div><dt>Map</dt><dd>Tap the small map to open the big one. Tap anywhere on it to set a route</dd></div><div><dt>Dialogue</dt><dd>Tap the speech box for the next line</dd></div>
+  </dl><dl class="ctl kc">
+    <div><dt>W A S D</dt><dd>Walk or drive</dd></div><div><dt>Mouse</dt><dd>Turn the camera</dd></div><div><dt>Shift</dt><dd>Run</dd></div><div><dt>Space</dt><dd>Jump, handbrake in a vehicle</dd></div><div><dt>F</dt><dd>Get in or out of a vehicle</dd></div><div><dt>E</dt><dd>Talk, shops, metro, boat ghat</dd></div><div><dt>Left click</dt><dd>Punch or shoot</dd></div><div><dt>Right click</dt><dd>Aim</dd></div><div><dt>1 2 3 4</dt><dd>Fists, pistol, shotgun, carbine</dd></div><div><dt>X</dt><dd>Switch between Rocky, Shankar and Ananya</dd></div><div><dt>T</dt><dd>Special power</dd></div><div><dt>Q</dt><dd>Change radio station</dd></div><div><dt>H</dt><dd>Horn</dd></div><div><dt>C</dt><dd>Camera distance</dd></div><div><dt>M / Esc</dt><dd>Map and menu</dd></div></dl></div>
+  <div data-pane="set" class="pane" hidden><div class="set"><label for="gq">Graphics</label><select id="gq"><option value="0">Low, for older phones and laptops</option><option value="1">Medium</option><option value="2">High, for a good graphics card</option></select><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100"><label for="sens">Camera speed</label><input id="sens" type="range" min="10" max="150"><span>Day or night</span><button id="noon">Move time forward</button><span>Another phone</span><div class="cd"><button id="cdM">Make my game code</button><div id="cdB" hidden><input id="cdT" readonly aria-label="Game code"><a id="cdW" target="_blank" rel="noopener">Send on WhatsApp</a><p id="cdS">Open the game on the other phone, tap I have a game code, and paste it.</p></div></div><span>Save</span><button id="reset">Erase everything and start again</button></div><p class="src">Map data © OpenStreetMap contributors. Dog sounds by Amada44, cow by MichaeltheFox8621, cat by Tobias Puderer and freemaster2, from Wikimedia Commons (CC BY-SA 3.0, CC BY-SA 4.0, CC0), shortened for the game.</p></div>
+</section>
+<section id="credits" hidden><h2>The story is complete</h2><p>Shankar has his land back. The MLA is rolling rotis in Beur jail. Rocky still drives too fast, and Ananya has recorded everything.</p><p>Patna is open. Go wherever you like.</p><button id="cred-ok">Back to Patna</button></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="js/util.js?v=42"></script>
+<script src="js/zp.js?v=42"></script>
+<script src="js/mapdata.js?v=42"></script>
+<script src="js/zoodata.js?v=42"></script>
+<script src="js/textures.js?v=42"></script>
+<script src="js/graph.js?v=42"></script>
+<script src="js/world.js?v=42"></script>
+<script src="js/road.js?v=42"></script>
+<script src="js/places.js?v=42"></script>
+<script src="js/city2.js?v=42"></script>
+<script src="js/photo.js?v=42"></script>
+<script src="js/zoo.js?v=42"></script>
+<script src="js/amity.js?v=42"></script>
+<script src="js/rail.js?v=42"></script>
+<script src="js/human.js?v=42"></script>
+<script src="js/h/far.js?v=42"></script>
+<script>window.VQ = '?v=42';</script>
+<script src="js/carkit.js?v=42"></script>
+<script src="js/fleet.js?v=42"></script>
+<script src="js/c/lo.js?v=42"></script>
+<script src="js/vehicles.js?v=42"></script>
+<script src="js/gfx.js?v=42"></script>
+<script src="js/sky.js?v=42"></script>
+<script src="js/post.js?v=42"></script>
+<script src="js/feel.js?v=42"></script>
+<script src="js/h/beasts.js?v=42"></script>
+<script src="js/beast.js?v=42"></script>
+<script src="js/fauna.js?v=42"></script>
+<script src="js/ai.js?v=42"></script>
+<script src="js/player.js?v=42"></script>
+<script src="js/missions.js?v=42"></script>
+<script src="js/audio.js?v=42"></script>
+<script src="js/v/fx.js?v=42"></script>
+<script src="js/v/ix.js?v=42"></script>
+<script src="js/bankin.js?v=42"></script>
+<script src="js/life.js?v=42"></script>
+<script src="js/money.js?v=42"></script>
+<script src="js/say.js?v=42"></script>
+<script src="js/mkit.js?v=42"></script>
+<script src="js/street.js?v=42"></script>
+<script src="js/isle.js?v=42"></script>
+<script src="js/race.js?v=42"></script>
+<script src="js/story1.js?v=42"></script>
+<script src="js/story2.js?v=42"></script>
+<script src="js/solid.js?v=42"></script>
+<script src="js/login.js?v=42"></script>
+<script src="js/ui.js?v=42"></script>
+<script src="js/main.js?v=42"></script>
+</body>
+</html>

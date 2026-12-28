@@ -1,0 +1,34 @@
+'use strict';
+// ================= Film jaisi tasveer: konon ki chhaya (SSAO), geeli sadak aur nadi mein parchhai (SSR), suraj ki kirnein, motion blur =================
+class PostFX extends (THREE.Pass || Object) {
+  constructor() {
+    super(); this.needsSwap = true; this.pv = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.first = 1;
+    const u = this.u = { tC: { value: null }, tD: { value: null }, uPI: { value: new THREE.Matrix4() }, uP: { value: new THREE.Matrix4() }, uVI: { value: new THREE.Matrix4() }, uV: { value: new THREE.Matrix4() }, uPV: { value: new THREE.Matrix4() }, uR: { value: new THREE.Vector2(1, 1) }, uSun: { value: new THREE.Vector3() }, uSC: { value: new THREE.Color() }, uRay: { value: 0 }, uMB: { value: 0 }, uWet: { value: 0 }, uFd: { value: .002 }, uT: { value: 0 }, uNear: { value: 6 }, uHor: { value: new THREE.Color() }, uDrop: { value: 0 }, uFoc: { value: 0 } };
+    const m = new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 vUv;uniform sampler2D tC,tD;uniform mat4 uPI,uP,uVI,uV,uPV;uniform vec2 uR;uniform vec3 uSun,uSC,uHor;uniform float uRay,uMB,uWet,uFd,uT,uNear,uDrop,uFoc;
+float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+vec3 vp(vec2 uv){float d=texture2D(tD,uv).x;vec4 q=uPI*vec4(uv*2.-1.,d*2.-1.,1.);return q.xyz/q.w;}
+float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 uv=vUv;
+if(uDrop>.02){vec2 g=uv*vec2(uR.x/uR.y,1.)*9.;vec2 c=floor(g),f=fract(g)-.5;float r=h2(c),l=fract(uT*.13+r);vec2 o=f-(vec2(h2(c+2.),h2(c+5.))-.5)*.6;float s=(.05+.09*r)*uDrop*smoothstep(1.,.7,l)*step(.72,r);float d=length(o);if(d<s)uv-=o*(1.-d/s)*.35;}
+float dz=texture2D(tD,uv).x;vec3 col=texture2D(tC,uv).rgb;float sky=step(.99999,dz);vec3 P=vp(uv);float D=length(P);float r0=ign(gl_FragCoord.xy+fract(uT*7.)*37.);
+if(sky<.5&&D<130.){vec2 e=1./uR;vec3 px=vp(uv+vec2(e.x,0.)),mx=vp(uv-vec2(e.x,0.)),py=vp(uv+vec2(0.,e.y)),my=vp(uv-vec2(0.,e.y));vec3 dx=abs(px.z-P.z)<abs(mx.z-P.z)?px-P:P-mx,dy=abs(py.z-P.z)<abs(my.z-P.z)?py-P:P-my;vec3 N=normalize(cross(dx,dy));
+float R=.75,ao=0.;float sr=R*uP[1][1]*.5/max(.4,-P.z);sr=min(sr,.12);for(int i=0;i<10;i++){float a=(float(i)+r0)*2.39996,l=sqrt((float(i)+.5)/10.)*sr;vec3 S=vp(uv+vec2(cos(a)*uR.y/uR.x,sin(a))*l)-P;float d2=dot(S,S);ao+=max(0.,dot(S,N)-.02*D*.06-.015)/(d2+.06)*smoothstep(R*R*1.6,0.,d2);}
+ao=clamp(1.-ao*.17,0.,1.);ao=mix(ao,1.,smoothstep(60.,130.,D));float lum=dot(col,vec3(.3,.6,.1));col*=mix(ao,1.,smoothstep(.5,2.2,lum)*.6);
+vec3 W=(uVI*vec4(P,1.)).xyz;vec3 Nw=mat3(uVI)*N;float wat=step(W.y,-1.15)*step(-3.2,W.y)*step(.9,Nw.y);float pud=0.;if(uWet>.05&&Nw.y>.95&&W.y>-.8){float b=n2(W.xz*.16)*.62+n2(W.xz*.55)*.38;b=mix(b,0.,0.);pud=smoothstep(.62-uWet*.2,.8-uWet*.2,b)*uWet*.75+uWet*.12;}
+float rf=max(wat*.8,pud);if(rf>.03&&D<110.){vec3 up=normalize(vec3((n2(W.xz*(wat>.5?1.3:7.)+uT*vec2(.9,.3))-.5)*(wat>.5?.10:.012),1.,(n2(W.zx*(wat>.5?1.1:7.)-uT*.7)-.5)*(wat>.5?.13:.012)));vec3 nv=normalize(mat3(uV)*up),V=normalize(P),rd=reflect(V,nv);float fr=mix(.04,1.,pow(1.-max(dot(-V,nv),0.),4.));fr=max(fr,.10)*rf;float st=.35+D*.045;vec3 q=P+rd*st*(.4+r0);vec3 hit=vec3(0.);float ok=0.;for(int i=0;i<22;i++){vec4 c=uP*vec4(q,1.);vec2 t=c.xy/c.w*.5+.5;if(c.w<=0.||t.x<0.||t.x>1.||t.y<0.||t.y>1.)break;float sd=texture2D(tD,t).x;vec3 sp=vp(t);float dd=sp.z-q.z;if(dd>.02&&dd<st*2.2+.5&&sd<.99999){hit=texture2D(tC,t).rgb;vec2 ed=smoothstep(vec2(0.),vec2(.09),t)*smoothstep(vec2(1.),vec2(.91),t);ok=ed.x*ed.y;break;}q+=rd*st;st*=1.13;}
+col=mix(col,min(hit,vec3(6.)),clamp(fr*1.5,0.,.85)*ok);}}
+if(uMB>.001&&(D>uNear||sky>.5)){vec4 w=uVI*vec4(P,1.);vec4 q=uPV*w;vec2 o=q.xy/q.w*.5+.5;vec2 v=clamp((uv-o)*uMB,vec2(-.045),vec2(.045));if(length(v)>.0012){vec3 a=col;float n=1.;for(int i=1;i<6;i++){vec2 t=uv-v*(float(i)+r0-.5)/5.;if(vp(t).z<-uNear*.92){a+=texture2D(tC,t).rgb;n+=1.;}}col=a/n;}}
+if(uFoc>.01){float k=clamp(abs(D-uNear)/uNear-.35,0.,1.)*uFoc;if(k>.03){vec3 a=col;for(int i=0;i<8;i++){float g=(float(i)+r0)*2.39996;a+=texture2D(tC,uv+vec2(cos(g)*uR.y/uR.x,sin(g))*sqrt((float(i)+.5)/8.)*.011*k).rgb;}col=a/9.;}}
+if(uRay>.01){vec2 s=uSun.xy,d=(s-uv)/20.;vec2 t=uv+d*r0;float a=0.,w=1.;for(int i=0;i<20;i++){if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){float k=step(.99999,texture2D(tD,t).x);a+=k*w*min(1.,dot(texture2D(tC,t).rgb,vec3(.33))*.9);}t+=d;w*=.95;}float g=smoothstep(1.15,0.,length((s-uv)*vec2(uR.x/uR.y,1.)));col+=uSC*a/20.*g*g*uRay;}
+gl_FragColor=vec4(col,1.);}` }); this.q = new (THREE.FullScreenQuad || THREE.Pass.FullScreenQuad)(m);
+  }
+  render(r, wb, rb) {
+    const u = this.u, c = G.cam, sun = Gfx.u.uSun.value, v = _v1.copy(sun).multiplyScalar(500).add(c.position).applyMatrix4(c.matrixWorldInverse), fr = v.z < 0; v.applyMatrix4(c.projectionMatrix); u.uSun.value.set(v.x * .5 + .5, v.y * .5 + .5, 0); const lo = smooth(.75, .1, sun.y), inn = G.indoor ? 0 : 1; u.uRay.value = fr && G.night < .5 && inn && Math.abs(v.x) < 1.7 && Math.abs(v.y) < 1.9 ? (.22 + lo * .62) * (1 - Sky.v[4]) * (1 + Sky.v[3] * .5) * (1 - G.night * 2) : 0; u.uSC.value.copy(Gfx.sun.color);
+    u.tC.value = rb.texture; u.tD.value = rb.depthTexture; u.uR.value.set(rb.width, rb.height); u.uP.value.copy(c.projectionMatrix); u.uPI.value.copy(c.projectionMatrixInverse); u.uV.value.copy(c.matrixWorldInverse); u.uVI.value.copy(c.matrixWorld); this.vp.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); { const e = c.matrixWorld.elements, l = this.le || (this.le = e.slice()), jm = Math.hypot(e[12] - l[12], e[13] - l[13], e[14] - l[14]) > 14 || e[8] * l[8] + e[9] * l[9] + e[10] * l[10] < .985; this.le = e.slice(); if (jm) this.first = 1; } u.uPV.value.copy(this.first ? this.vp : this.pv); this.pv.copy(this.vp); this.first = 0; const s = P.veh ? P.veh.speed : 0; u.uMB.value = G.state === 'play' && !G.freeze && !G.pan ? (.35 + clamp(s / 30, 0, 1) * .5) * clamp((G.dt || .016) > .001 ? 1 : 0, 0, 1) : 0; u.uNear.value = P.veh ? CAM.d + P.veh.s.L * .7 : 3.6; u.uWet.value = G.indoor ? 0 : G.wet || 0; u.uFd.value = G.scene.fog.density; u.uT.value = G.time % 60; u.uDrop.value = damp(u.uDrop.value, Sky.v[1] > .3 && !G.indoor && !Sky.roof() ? Sky.v[1] : 0, 1.5, .016); u.uFoc.value = damp(u.uFoc.value, G.freeze && G.talkCam ? 1 : 0, 4, .016);
+    r.setRenderTarget(this.renderToScreen ? null : wb); this.q.render(r);
+  }
+}
+Gfx.fxOn = function (c, rt) { // dono buffer ko gehrai ka naksha do
+  for (const b of [c.renderTarget1, c.renderTarget2]) { const d = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); d.minFilter = d.magFilter = THREE.NearestFilter; b.depthTexture = d; b.depthBuffer = true; } c.addPass(this.fx = new PostFX());
+};
