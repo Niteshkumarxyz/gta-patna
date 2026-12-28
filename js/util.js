@@ -36,8 +36,14 @@ const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eul
 const mat4 = (x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
 
 // Bahut saare shapes ko ek mesh mein jodta hai, taaki draw calls kam rahein
+// Badhne wali typed list: sheher banate waqt phone ki memory na bhare
+class Buf {
+  constructor(T) { this.a = new T(48); this.length = 0; }
+  push(...v) { const n = this.length, m = n + v.length; if (m > this.a.length) { const b = new this.a.constructor(Math.max(m, Math.ceil(this.a.length * 1.6))); b.set(this.a); this.a = b; } for (let i = 0; i < v.length; i++) this.a[n + i] = v[i]; return this.length = m; }
+  out(T) { return T ? new T(this.a.subarray(0, this.length)) : this.a.slice(0, this.length); }
+}
 class Geo {
-  constructor(wuv) { this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; this.w = wuv || null; this.sk = null; }
+  constructor(wuv) { this.p = new Buf(Float32Array); this.n = new Buf(Float32Array); this.u = new Buf(Float32Array); this.c = new Buf(Float32Array); this.i = new Buf(Uint32Array); this.w = wuv || null; this.sk = null; }
   v(x, y, z, nx, ny, nz, u, v, c) {
     if (FR) { const f = FR, dz = z - f.oz; let dx = x - f.ox; if (f.w) dx = warp(f, dx, dz); x = f.cx + dx * f.c - dz * f.s; z = f.cz + dx * f.s + dz * f.c; const n = nx * f.c - nz * f.s; nz = nx * f.s + nz * f.c; nx = n; }
     this.p.push(x, y, z); this.n.push(nx, ny, nz);
@@ -108,11 +114,11 @@ class Geo {
   get empty() { return !this.i.length; }
   build() {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
-    g.setIndex(this.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1));
+    g.setAttribute('position', new THREE.BufferAttribute(this.p.out(), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(this.n.out(), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(this.u.out(), 2));
+    g.setAttribute('color', new THREE.BufferAttribute(this.c.out(), 3));
+    g.setIndex(new THREE.BufferAttribute(this.i.out(this.p.length / 3 > 65535 ? 0 : Uint16Array), 1));
     g.computeBoundingSphere();
     return g;
   }
